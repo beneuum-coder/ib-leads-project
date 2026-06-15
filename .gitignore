@@ -1,0 +1,40 @@
+# Local extension configuration
+extension/config.js
+
+# Secrets and local token caches
+.env
+.env.*
+.token_cache.json
+*token_cache*
+*access_token*
+*secret*
+
+# Logs
+*.log
+logs/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Dependency/build folders
+node_modules/
+dist/
+build/
+coverage/
+
+# Python local files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local archives
+*.zip
+*.tar
+*.tar.gz

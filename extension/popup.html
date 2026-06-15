@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 13px;
+      width: 320px;
+      background: #f5f6fa;
+      color: #2d2d2d;
+    }
+
+    /* ── 顶部信息区 ── */
+    #topBar {
+      background: #fff;
+      padding: 10px 14px 9px;
+      border-bottom: 1px solid #e8e8ec;
+    }
+    #topRow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+    #topRow h3 { font-size: 13px; font-weight: 700; color: #1a73e8; }
+    #currentUser {
+      font-size: 10px;
+      color: #888;
+      background: #f0f4ff;
+      border-radius: 8px;
+      padding: 2px 7px;
+    }
+    #urlDisplay {
+      font-size: 11px;
+      color: #555;
+      word-break: break-all;
+      line-height: 1.4;
+      max-height: 30px;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .platformTag {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 1px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .tag-Instagram { background: #fce4ec; color: #c2185b; }
+    .tag-Facebook  { background: #e3f2fd; color: #1565c0; }
+    .tag-LinkedIn  { background: #e8f5e9; color: #2e7d32; }
+    .tag-Other     { background: #f3e5f5; color: #6a1b9a; }
+
+    /* ── 历史跟进区 ── */
+    #historySection {
+      display: none;
+      background: #fff;
+      margin: 10px 10px 0;
+      border-radius: 8px;
+      border: 1px solid #e8e8ec;
+      overflow: hidden;
+    }
+    #historyHeader {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      background: #f8f9ff;
+      border-bottom: 1px solid #e8e8ec;
+    }
+    #historyTitle { font-size: 11px; font-weight: 700; color: #555; }
+    #refreshBtn {
+      background: none; border: none;
+      cursor: pointer; font-size: 15px;
+      color: #888; padding: 0 2px; line-height: 1;
+    }
+    #refreshBtn.spinning { animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #historyList { max-height: 150px; overflow-y: auto; padding: 4px 0; }
+    .histItem {
+      padding: 6px 12px;
+      border-bottom: 1px solid #f2f2f6;
+    }
+    .histItem:last-child { border-bottom: none; }
+    .histDate { font-size: 11px; color: #1a73e8; font-weight: 600; margin-bottom: 2px; }
+    .histNote { font-size: 12px; color: #333; line-height: 1.4; }
+    .histMeta { font-size: 10px; color: #aaa; margin-top: 1px; }
+    #histLoading { padding: 10px; text-align: center; font-size: 12px; color: #aaa; }
+
+    /* ── 表单区 ── */
+    #formSection {
+      background: #fff;
+      margin: 10px 10px 10px;
+      border-radius: 8px;
+      border: 1px solid #e8e8ec;
+      padding: 12px;
+    }
+    #formSection label {
+      display: block;
+      font-size: 11px; font-weight: 600; color: #666;
+      margin-top: 10px; margin-bottom: 3px;
+    }
+    #formSection label:first-child { margin-top: 0; }
+    input[type="text"], select, textarea {
+      width: 100%; padding: 7px 9px;
+      border: 1px solid #ddd; border-radius: 6px;
+      font-size: 13px; font-family: inherit;
+      background: #fafafa;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      outline: none; border-color: #1a73e8; background: #fff;
+    }
+    textarea { resize: vertical; height: 52px; }
+
+    #submitBtn {
+      margin-top: 12px; width: 100%;
+      padding: 9px; background: #1a73e8; color: #fff;
+      border: none; border-radius: 6px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    #submitBtn:hover:not(:disabled) { background: #1558b0; }
+    #submitBtn:disabled { background: #b0c4e8; cursor: default; }
+    #statusMsg {
+      margin-top: 7px; text-align: center;
+      font-size: 12px; min-height: 15px;
+    }
+    #statusMsg.ok  { color: #188038; }
+    #statusMsg.err { color: #c62828; font-weight: 600; }
+
+    #changeSubmitter {
+      display: block; text-align: right;
+      font-size: 10px; color: #bbb;
+      cursor: pointer; text-decoration: underline;
+      padding: 0 10px 8px;
+    }
+
+    /* ── 首次设置遮罩（选择 + 确认两步，07号文档）── */
+    #setupOverlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(255,255,255,0.97);
+      flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 22px; gap: 10px; z-index: 10;
+    }
+    #setupOverlay p {
+      font-size: 13px; text-align: center;
+      line-height: 1.6; color: #444;
+    }
+    #setupOverlay select, #setupOverlay input {
+      width: 100%; padding: 8px;
+      border: 1px solid #ccc; border-radius: 6px;
+      font-size: 13px; font-family: inherit;
+    }
+    .setupBtn {
+      width: 100%; padding: 9px;
+      border: none; border-radius: 6px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    #confirmBtn  { background: #1a73e8; color: #fff; }
+    #confirmBtn:hover { background: #1558b0; }
+    #rePickBtn   { background: #f0f0f5; color: #555; }
+    #rePickBtn:hover { background: #e0e0ec; }
+    #pickBtn     { background: #1a73e8; color: #fff; }
+    #pickBtn:hover { background: #1558b0; }
+
+    /* 选择步 vs 确认步 */
+    #stepPick    { display: flex; flex-direction: column; gap: 10px; width: 100%; align-items: center; }
+    #stepConfirm { display: none; flex-direction: column; gap: 10px; width: 100%; align-items: center; }
+  </style>
+</head>
+<body>
+
+  <!-- ── 首次设置遮罩 ── -->
+  <div id="setupOverlay">
+    <!-- 步骤1：选择 -->
+    <div id="stepPick">
+      <p>请选择你的姓名<br><span style="color:#aaa;font-size:11px">每台设备只需设置一次</span></p>
+      <select id="nameSelect">
+        <option value="">-- 请选择 --</option>
+        <!-- 06号文档：下拉选项从 SALESPERSON_LIST 动态填充，见 popup.js -->
+      </select>
+      <button class="setupBtn" id="pickBtn">下一步</button>
+    </div>
+    <!-- 步骤2：确认（07号文档） -->
+    <div id="stepConfirm">
+      <p id="confirmText">请确认：你是 <strong id="confirmName"></strong> 吗？</p>
+      <button class="setupBtn" id="confirmBtn">确认，这是我</button>
+      <button class="setupBtn" id="rePickBtn">重新选择</button>
+    </div>
+  </div>
+
+  <!-- ── 顶部信息区 ── -->
+  <div id="topBar">
+    <div id="topRow">
+      <h3>📌 IB线索记录</h3>
+      <span id="currentUser"></span>
+    </div>
+    <div id="urlDisplay">获取中…</div>
+    <span class="platformTag" id="platformTag"></span>
+  </div>
+
+  <!-- ── 历史跟进区 ── -->
+  <div id="historySection">
+    <div id="historyHeader">
+      <span id="historyTitle">历史跟进记录</span>
+      <button id="refreshBtn" title="刷新">↻</button>
+    </div>
+    <div id="historyList">
+      <div id="histLoading">加载中…</div>
+    </div>
+  </div>
+
+  <!-- ── 新增跟进表单 ── -->
+  <div id="formSection">
+    <label>客户名字</label>
+    <input type="text" id="customerNameInput" placeholder="例如：Ben Lee" />
+    <label>客户类型</label>
+    <select id="customerTypeSelect">
+      <option value="">-- 请选择 --</option>
+    </select>
+    <label>国家 / 地区</label>
+    <input type="text" id="countryInput" placeholder="例如：MY / SG / ID" />
+    <label>备注</label>
+    <textarea id="noteInput" placeholder="当前跟进情况/客户意愿"></textarea>
+    <button id="submitBtn">提交记录</button>
+    <div id="statusMsg"></div>
+  </div>
+
+  <span id="changeSubmitter">修改提交人信息</span>
+
+  <script src="config.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

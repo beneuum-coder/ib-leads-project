@@ -1,0 +1,45 @@
+{
+  "_comment": "key 必须与插件 popup.js 中 SALESPERSON_LIST 的名字完全一致（包括空格/大小写）",
+  "_field_model_08": {
+    "说明": "08号文档后，飞书层一行一客户；sync.py 固定写入真实字段名，不再使用旧的一行一跟进字段映射。",
+    "创建字段": ["时间", "姓名", "国家", "联系方式", "来源", "客户类型", "联系渠道", "记录", "成员"],
+    "更新字段": ["姓名", "国家", "客户类型", "记录"],
+    "固定值": {
+      "来源": "社媒",
+      "联系渠道": "社媒"
+    },
+    "不写入字段": ["意向度", "转化", "回访", "年月标识"]
+  },
+  "Rita EU": {
+    "app_token": "PASTE_APP_TOKEN_HERE",
+    "table_id":  "PASTE_TABLE_ID_HERE"
+  },
+  "Kelly Lin": {
+    "app_token": "PASTE_APP_TOKEN_HERE",
+    "table_id":  "PASTE_TABLE_ID_HERE"
+  },
+  "Dylon You": {
+    "app_token": "PASTE_APP_TOKEN_HERE",
+    "table_id":  "PASTE_TABLE_ID_HERE"
+  },
+  "Evelyn Li": {
+    "app_token": "PASTE_APP_TOKEN_HERE",
+    "table_id":  "PASTE_TABLE_ID_HERE"
+  },
+  "Zizzy Zhong": {
+    "app_token": "PASTE_APP_TOKEN_HERE",
+    "table_id":  "PASTE_TABLE_ID_HERE"
+  },
+  "Daisy Tu": {
+    "app_token": "PASTE_APP_TOKEN_HERE",
+    "table_id":  "PASTE_TABLE_ID_HERE"
+  },
+  "Elroy Chuan": {
+    "app_token": "PASTE_APP_TOKEN_HERE",
+    "table_id":  "PASTE_TABLE_ID_HERE"
+  },
+  "Seven Meng": {
+    "app_token": "PASTE_APP_TOKEN_HERE",
+    "table_id":  "PASTE_TABLE_ID_HERE"
+  }
+}
